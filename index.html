@@ -73,7 +73,6 @@ function drawDogOnPlatform(cx,bot){
  const x=clamp(cx-Math.min(w*(small?.365:.274),h*.48),sw*.57+8,w-sw*.57-8);
  const feet=Math.min(bot+h*.054,h-(small?58:55));
  c.save();
- c.save();
  const shadow=c.createRadialGradient(x,feet+1,1,x,feet+1,sw*.52);
  shadow.addColorStop(0,'#130d20ae');shadow.addColorStop(1,'#130d2000');
  c.translate(x,feet+1);c.scale(1,.28);c.translate(-x,-feet-1);
