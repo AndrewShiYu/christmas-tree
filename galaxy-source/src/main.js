@@ -4,8 +4,10 @@ import { HandController } from './interaction/HandController.js';
 import { Controls } from './ui/Controls.js';
 import { setupMobileLandscape } from './ui/MobileLandscape.js';
 import { PhotoStore } from './storage/PhotoStore.js';
+import { setupGalaxyMusic } from './audio/GalaxyMusic.js';
 
 const canvas = document.getElementById('scene');
+setupGalaxyMusic(canvas);
 const errorOverlay = document.getElementById('webgl-error');
 const errorTitle = document.getElementById('webgl-error-title');
 const errorText = document.getElementById('webgl-error-text');

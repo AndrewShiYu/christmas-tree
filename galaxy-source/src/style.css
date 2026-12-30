@@ -1464,3 +1464,10 @@ body.gesture-active .sound-toggle {
 .source-credit:hover{text-decoration:underline}
 @media(min-width:821px){.toolbar,.toolbar-restore{top:max(14px,var(--view-safe-top));right:max(106px,calc(var(--view-safe-right) + 102px));max-width:calc(100 * var(--view-w) - 118px)}}
 @media(max-width:820px){.toolbar-restore{top:calc(var(--view-safe-top) + 60px)}.greeting{margin-top:20px}.source-credit{bottom:calc(4px + var(--view-safe-bottom))}}
+
+/* Unobtrusive, explicit audio playback independent of the rendering toolbar. */
+.galaxy-music{position:fixed;z-index:6;right:max(10px,env(safe-area-inset-right));top:max(64px,calc(env(safe-area-inset-top) + 54px));min-height:38px;padding:0 9px;border:1px solid rgba(255,232,204,.44);border-radius:12px;background:rgba(14,10,20,.79);color:#ffe7bb;font:500 12px system-ui,sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;backdrop-filter:blur(14px)}
+.galaxy-music:hover,.galaxy-music[aria-pressed=true]{background:#49344e;border-color:#ffdda8}
+.galaxy-music:focus-visible{outline:2px solid #ffe78c;outline-offset:3px}
+@media(max-width:820px){.galaxy-music{top:max(112px,calc(env(safe-area-inset-top) + 102px));min-height:42px}}
+@media(max-height:450px){.galaxy-music{top:max(58px,calc(env(safe-area-inset-top) + 48px));min-height:34px}}
