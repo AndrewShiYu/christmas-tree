@@ -14,10 +14,28 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
 #switch:hover{background:#40301f}
 #switch:focus-visible{outline:2px solid #ffe78c;outline-offset:3px}
 @media(max-width:420px){#switch{min-height:40px}}
+
+#scenes{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:4;text-align:right;color:#ffedc9;font:500 13px system-ui,sans-serif}
+#sceneMenuButton,#sceneMenu button{min-height:43px;padding:0 12px;border:1px solid #eac48570;border-radius:12px;background:#101525ed;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#sceneMenuButton:hover,#sceneMenu button:hover,#sceneMenu button[aria-current=true]{background:#40301f}
+#sceneMenuButton:focus-visible,#sceneMenu button:focus-visible{outline:2px solid #ffe78c;outline-offset:3px}
+#sceneMenu{position:absolute;right:0;top:calc(100% + 7px);display:grid;gap:5px;width:min(180px,calc(100vw - 20px));padding:7px;background:#101525f7;border:1px solid #eac48570;border-radius:14px;box-shadow:0 12px 32px #0009;text-align:left}
+#sceneMenu[hidden]{display:none}
+#sceneMenu button{text-align:left;border-color:transparent}
+#sceneMenu button[aria-current=true]::after{content:' ✓';float:right;color:#ffe78c}
+@media(max-width:420px){#sceneMenuButton{min-height:40px}}
 </style>
 <body>
 <div id="view"></div>
 <button id="switch" type="button">✦ 冬夜来信</button>
+<div id="scenes">
+<button id="sceneMenuButton" type="button" aria-expanded="false" aria-controls="sceneMenu" aria-label="切换圣诞树场景">✧ 场景 ▾</button>
+<div id="sceneMenu" hidden role="group" aria-label="圣诞树场景">
+<button type="button" data-scene="studio">01 · 圣诞星光</button>
+<button type="button" data-scene="letter">02 · 冬夜来信</button>
+<button type="button" data-scene="galaxy">03 · 星河圣诞树</button>
+</div>
+</div>
 <noscript><p>请启用 JavaScript 查看圣诞树和冬夜来信。</p></noscript>
 <textarea hidden id="studioSource">&lt;!doctype html>&lt;html lang="zh-CN">&lt;head>&lt;meta charset="utf-8">&lt;meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">&lt;meta name="theme-color" content="#070a15">&lt;title>圣诞星光工坊 · Christmas Studio&lt;/title>&lt;meta name="description" content="金色粒子圣诞树、回忆相册和圣诞布置。">
 &lt;style>
@@ -368,17 +386,43 @@ addEventListener('resize',layout,{passive:true});layout();if(!reduced&amp;&amp;c
 </textarea>
 <script>
 const view=document.getElementById('view'), control=document.getElementById('switch');
-let scene='studio';
+const menuButton=document.getElementById('sceneMenuButton'),menu=document.getElementById('sceneMenu'), scenes=document.getElementById('scenes');
+const names={studio:'圣诞星光工坊',letter:'冬夜来信',galaxy:'星河圣诞树'};
+const studioOffset='<style>@media(min-width:721px){.head-actions{right:130px!important}}@media(max-width:720px){.head-actions{top:max(55px,calc(env(safe-area-inset-top) + 49px))!important}.hero{top:max(108px,calc(env(safe-area-inset-top) + 102px))!important}}</style>';
+let scene='',previous='studio';
+function closeMenu(){menu.hidden=true;menuButton.setAttribute('aria-expanded','false')}
 function show(next){
+  if(!Object.hasOwn(names,next))next='studio';
+  if(scene===next){closeMenu();return}
+  if(scene && scene!=='galaxy')previous=scene;
   scene=next;
   const frame=document.createElement('iframe');
-  frame.title=scene==='studio'?'圣诞星光工坊':'冬夜来信';
-  frame.allow="camera 'self'";
-  frame.srcdoc=document.getElementById(scene+'Source').value;
+  frame.title=names[scene];
+  frame.allow="camera 'self'; fullscreen 'self'";
+  frame.allowFullscreen=true;
+  if(scene==='galaxy'){frame.src='./galaxy/index.html';}
+  else{
+    let source=document.getElementById(scene+'Source').value;
+    if(scene==='studio')source=source.replace('</head>',studioOffset+'</head>');
+    frame.srcdoc=source;
+  }
   view.replaceChildren(frame);
-  control.textContent=scene==='studio'?'✦ 冬夜来信':'✦ 返回粒子树';
+  control.textContent=scene==='studio'?'✦ 冬夜来信':scene==='letter'?'✦ 返回粒子树':'✦ 返回原版';
+  for(const button of menu.querySelectorAll('[data-scene]'))button.setAttribute('aria-current',String(button.dataset.scene===scene));
+  closeMenu();
 }
-control.addEventListener('click',()=>show(scene==='studio'?'letter':'studio'));
-show('studio');
+function navigate(next){
+  show(next);
+  const url=new URL(location.href);
+  url.hash=next==='studio'?'':next;
+  if(url.href!==location.href)history.pushState(null,'',url.href);
+}
+control.addEventListener('click',()=>navigate(scene==='studio'?'letter':scene==='letter'?'studio':previous));
+menuButton.addEventListener('click',()=>{const open=menu.hidden;menu.hidden=!open;menuButton.setAttribute('aria-expanded',String(open));if(open)menu.querySelector('[aria-current=true]')?.focus()});
+menu.addEventListener('click',e=>{const item=e.target.closest('[data-scene]');if(item){navigate(item.dataset.scene);menuButton.focus()}});
+document.addEventListener('pointerdown',e=>{if(!scenes.contains(e.target))closeMenu()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();menuButton.focus()}});
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1)||'studio');
 </script>
 </body></html>
