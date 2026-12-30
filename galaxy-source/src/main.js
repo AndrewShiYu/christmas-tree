@@ -8,6 +8,10 @@ import { setupGalaxyMusic } from './audio/GalaxyMusic.js';
 
 const canvas = document.getElementById('scene');
 setupGalaxyMusic(canvas);
+const toolbar = document.querySelector('.toolbar');
+if (toolbar && typeof ResizeObserver !== 'undefined') {
+  new ResizeObserver(() => document.body.style.setProperty('--dock-height', toolbar.offsetHeight + 'px')).observe(toolbar);
+}
 const errorOverlay = document.getElementById('webgl-error');
 const errorTitle = document.getElementById('webgl-error-title');
 const errorText = document.getElementById('webgl-error-text');

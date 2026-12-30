@@ -415,7 +415,7 @@ export class Controls {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'theme-dot';
-      btn.style.background = theme.swatch;
+      btn.style.setProperty('--swatch', theme.swatch);
       btn.title = theme.name;
       btn.setAttribute('aria-label', `切换${theme.name}主题`);
       btn.dataset.themeId = id;
