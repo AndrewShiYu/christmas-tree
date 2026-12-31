@@ -34,6 +34,7 @@ h1{font:400 clamp(29px,4.9vw,69px)/1.13 Georgia,"Songti SC","SimSun",serif;lette
 .controls button:hover{background:#e3b97820}
 .controls button[aria-pressed="true"],#preview{background:#e7bf7b19;border-color:#d9b57755;color:#ffe3ac}
 #preview[data-preview=true]{background:#e3b9782e}
+#preview:disabled{opacity:.6;cursor:default}
 .dock p{font-size:10px;letter-spacing:.08em;margin:0;color:#b8ab99;text-align:center}
 #motionNote{display:none}
 @media(prefers-reduced-motion:reduce){#motionNote{display:inline}}
@@ -223,7 +224,13 @@ function finale(){
  if(!userPaused&&!reduced)for(let i=0;i<6;i++)launch(width*(.12+i*.15),height*(.32+rand()*.15),i,1.1)
 }
 function pad(n){return String(n).padStart(2,'0')}
+function resetPreview(){previewEnd=null;previewDone=false;$('preview').dataset.preview='false';$('preview').textContent='10 秒预演';rockets.length=0;sparks.length=0;clockKey=''}
 function clock(now=Date.now()){
+ // Reserve the true final ten seconds, including resume from a pre-midnight rehearsal.
+ if(previewEnd!==null&&previewEnd-10000<TARGET&&now>=TARGET-10000)resetPreview();
+ const liveFinal=now>=TARGET-10000&&now<TARGET;
+ $('preview').disabled=liveFinal;
+ if(previewEnd===null)$('preview').textContent=liveFinal?'真实倒计时':'10 秒预演';
  const demo=previewEnd!==null, deadline=demo?previewEnd:TARGET, n=Math.max(0,Math.ceil((deadline-now)/1000));
  remaining=n;$('counter').dataset.celebrate=String(n===0);$('counter').dataset.last=String(n>0&&n<=10);const d=Math.floor(n/86400),h=Math.floor(n/3600)%24,m=Math.floor(n/60)%60,s=n%60;
  const key=[demo,d,h,m,s,mode].join(':');
@@ -235,7 +242,7 @@ function clock(now=Date.now()){
  if(n>0&&n<=10&&mode==='auto')setScene('bund')
  return n
 }
-function startPreview(){if(previewEnd!==null){previewEnd=null;previewDone=false;$('preview').dataset.preview='false';$('preview').textContent='10 秒预演';rockets.length=0;sparks.length=0;clockKey='';clock();if(mode==='auto'&&remaining>10)setScene('temple');return}previewEnd=Date.now()+10000;previewDone=false;clockKey='';$('preview').dataset.preview='true';$('preview').textContent='结束预演';setScene('bund');clock()}
+function startPreview(){const now=Date.now();if(now>=TARGET-10000&&now<TARGET){clock(now);return}if(previewEnd!==null){resetPreview();clock(now);if(mode==='auto'&&remaining>10)setScene('temple');return}previewEnd=now+10000;previewDone=false;clockKey='';$('preview').dataset.preview='true';$('preview').textContent='结束预演';setScene('bund');clock(now)}
 
 
 function glow(x,y,r,col,alpha=1){ctx.globalAlpha=alpha;ctx.drawImage(sprites[col],x-r/2,y-r/2,r,r)}
