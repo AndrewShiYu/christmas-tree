@@ -29,11 +29,11 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
 <div id="view"></div>
 <button id="switch" type="button">✦ 冬夜来信</button>
 <div id="scenes">
-<button id="sceneMenuButton" type="button" aria-expanded="false" aria-controls="sceneMenu" aria-label="切换圣诞树场景">✧ 场景 ▾</button>
-<div id="sceneMenu" hidden role="group" aria-label="圣诞树场景">
+<button id="sceneMenuButton" type="button" aria-expanded="false" aria-controls="sceneMenu" aria-label="切换节日场景">✧ 场景 ▾</button>
+<div id="sceneMenu" hidden role="group" aria-label="节日场景">
 <button type="button" data-scene="studio">01 · 圣诞星光</button>
 <button type="button" data-scene="letter">02 · 冬夜来信</button>
-<button type="button" data-scene="galaxy">03 · 星河圣诞树</button>
+<button type="button" data-scene="galaxy">03 · 星河圣诞树</button><button type="button" data-scene="newyear">04 · 上海跨年烟花</button>
 </div>
 </div>
 <noscript><p>请启用 JavaScript 查看圣诞树和冬夜来信。</p></noscript>
@@ -387,20 +387,20 @@ addEventListener('resize',layout,{passive:true});layout();if(!reduced&amp;&amp;c
 <script>
 const view=document.getElementById('view'), control=document.getElementById('switch');
 const menuButton=document.getElementById('sceneMenuButton'),menu=document.getElementById('sceneMenu'), scenes=document.getElementById('scenes');
-const names={studio:'圣诞星光工坊',letter:'冬夜来信',galaxy:'星河圣诞树'};
+const names={studio:'圣诞星光工坊',letter:'冬夜来信',galaxy:'星河圣诞树',newyear:'上海跨年烟花'};
 const studioOffset='<style>@media(min-width:721px){.head-actions{right:130px!important}}@media(max-width:720px){.head-actions{top:max(55px,calc(env(safe-area-inset-top) + 49px))!important}.hero{top:max(108px,calc(env(safe-area-inset-top) + 102px))!important}}</style>';
 let scene='',previous='studio';
 function closeMenu(){menu.hidden=true;menuButton.setAttribute('aria-expanded','false')}
 function show(next){
   if(!Object.hasOwn(names,next))next='studio';
   if(scene===next){closeMenu();return}
-  if(scene && scene!=='galaxy')previous=scene;
+  if(scene==='studio'||scene==='letter')previous=scene;
   scene=next;
   const frame=document.createElement('iframe');
   frame.title=names[scene];
   frame.allow="camera 'self'; fullscreen 'self'";
   frame.allowFullscreen=true;
-  if(scene==='galaxy'){frame.src='./galaxy/index.html';}
+  if(scene==='galaxy'){frame.src='./galaxy/index.html';} else if(scene==='newyear'){frame.src='./newyear/index.html';}
   else{
     let source=document.getElementById(scene+'Source').value;
     if(scene==='studio')source=source.replace('</head>',studioOffset+'</head>');
